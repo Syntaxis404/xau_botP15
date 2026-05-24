@@ -1,6 +1,14 @@
 {
   "events": [
     {
+      "id": "1779658321340-j6g8",
+      "ts": "2026-05-24T21:32:01.340Z",
+      "type": "bot_start",
+      "label": "Bot started",
+      "detail": "Started via dashboard",
+      "severity": "success"
+    },
+    {
       "id": "1779654706870-xgti",
       "ts": "2026-05-24T20:31:46.870Z",
       "type": "risk_config_update",

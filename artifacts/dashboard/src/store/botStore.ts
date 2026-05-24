@@ -114,8 +114,9 @@ export const useBotStore = create<BotState>()(
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ command }),
           });
-          const data = await res.json() as ControlResult;
-          // Refresh runtime + control immediately
+          if (!res.ok) return { success: false, error: `Server error ${res.status}` };
+          const data = await _safeJson<ControlResult>(res);
+          if (!data) return { success: false, error: 'Empty response from server' };
           void _fetch('bot/control', d => set({ controlData: d as ControlData }));
           void _fetch('runtime',    d => set({ runtime: d as RuntimeData }));
           setTimeout(() => void _fetch('activity', d => set({ activityLog: (d as { events: ActivityEvent[] }).events })), 400);
@@ -126,9 +127,11 @@ export const useBotStore = create<BotState>()(
       startBot: async () => {
         try {
           const res  = await fetch('/api/bot/start', { method: 'POST' });
-          const data = await res.json() as ControlResult;
+          if (!res.ok) return { success: false, error: `Server error ${res.status}` };
+          const data = await _safeJson<ControlResult>(res);
+          if (!data) return { success: false, error: 'Empty response from server' };
           setTimeout(() => {
-            void _fetch('runtime',    d => set({ runtime: d as RuntimeData }));
+            void _fetch('runtime',     d => set({ runtime: d as RuntimeData }));
             void _fetch('bot/control', d => set({ controlData: d as ControlData }));
             void _fetch('activity',    d => set({ activityLog: (d as { events: ActivityEvent[] }).events }));
           }, 2000);
@@ -139,7 +142,9 @@ export const useBotStore = create<BotState>()(
       testTelegram: async () => {
         try {
           const res  = await fetch('/api/telegram/test', { method: 'POST' });
-          const data = await res.json() as ControlResult;
+          if (!res.ok) return { success: false, error: `Server error ${res.status}` };
+          const data = await _safeJson<ControlResult>(res);
+          if (!data) return { success: false, error: 'Empty response from server' };
           setTimeout(() => {
             void _fetch('telegram/status', d => set({ telegram: d as TelegramStatus }));
             void _fetch('activity',        d => set({ activityLog: (d as { events: ActivityEvent[] }).events }));
@@ -154,7 +159,9 @@ export const useBotStore = create<BotState>()(
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           });
-          const data = await res.json() as ControlResult;
+          if (!res.ok) return { success: false, error: `Server error ${res.status}` };
+          const data = await _safeJson<ControlResult>(res);
+          if (!data) return { success: false, error: 'Empty response from server' };
           setTimeout(() => {
             void _fetch('setup/status', d => set({ setup: d as SetupStatus }));
             void _fetch('activity',     d => set({ activityLog: (d as { events: ActivityEvent[] }).events }));
@@ -166,7 +173,9 @@ export const useBotStore = create<BotState>()(
       validateSetup: async () => {
         try {
           const res  = await fetch('/api/setup/validate', { method: 'POST' });
-          const data = await res.json() as ControlResult & { telegram_ok?: boolean };
+          if (!res.ok) return { success: false, error: `Server error ${res.status}` };
+          const data = await _safeJson<ControlResult & { telegram_ok?: boolean }>(res);
+          if (!data) return { success: false, error: 'Empty response from server' };
           setTimeout(() => {
             void _fetch('setup/status',    d => set({ setup: d as SetupStatus }));
             void _fetch('telegram/status', d => set({ telegram: d as TelegramStatus }));
@@ -178,7 +187,9 @@ export const useBotStore = create<BotState>()(
       checkMt5: async () => {
         try {
           const res  = await fetch('/api/mt5/check', { method: 'POST' });
-          const data = await res.json() as { success: boolean; result?: Mt5Status; error?: string };
+          if (!res.ok) return { success: false, error: `Server error ${res.status}` };
+          const data = await _safeJson<{ success: boolean; result?: Mt5Status; error?: string }>(res);
+          if (!data) return { success: false, error: 'Empty response from server' };
           if (data.result) set({ mt5Status: data.result });
           return data;
         } catch (err) { return { success: false, error: String(err) }; }
@@ -190,7 +201,9 @@ export const useBotStore = create<BotState>()(
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(cfg),
           });
-          const data = await res.json() as { success: boolean; config?: RiskConfig; error?: string };
+          if (!res.ok) return { success: false, error: `Server error ${res.status}` };
+          const data = await _safeJson<{ success: boolean; config?: RiskConfig; error?: string }>(res);
+          if (!data) return { success: false, error: 'Empty response from server' };
           if (data.success && data.config) set({ riskConfig: data.config });
           return { success: data.success, error: data.error };
         } catch (err) { return { success: false, error: String(err) }; }
@@ -199,21 +212,21 @@ export const useBotStore = create<BotState>()(
       clearSafeMode: async () => {
         try {
           const res  = await fetch('/api/stability/safe-mode/clear', { method: 'POST' });
-          const data = await res.json() as { success: boolean; error?: string };
+          if (!res.ok) return { success: false, error: `Server error ${res.status}` };
+          const data = await _safeJson<{ success: boolean; error?: string }>(res);
+          if (!data) return { success: false, error: 'Empty response from server' };
           if (data.success) void _fetch('stability', d => set({ stability: d as StabilityData }));
           return data;
         } catch (err) { return { success: false, error: String(err) }; }
       },
 
       runBacktest: async (params) => {
-        // Optimistic: mark running with minimal state (avoid spreading partial result)
         set({ backtest: { status: 'running', params } });
         try {
           await fetch('/api/analytics/backtest', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(params),
           });
-          // Poll at increasing intervals
           setTimeout(() => void _fetch('analytics/backtest', d => set({ backtest: d as BacktestStatus })), 5000);
           setTimeout(() => void _fetch('analytics/backtest', d => set({ backtest: d as BacktestStatus })), 15000);
           setTimeout(() => void _fetch('analytics/backtest', d => set({ backtest: d as BacktestStatus })), 30000);
@@ -243,8 +256,9 @@ export const useBotStore = create<BotState>()(
       refreshForwardTesting: async () => {
         try {
           const res  = await fetch('/api/forward-testing/refresh', { method: 'POST' });
-          const data = await res.json() as { success: boolean; data?: ForwardTestingData };
-          if (data.success && data.data) set({ forwardTesting: data.data });
+          if (!res.ok) return;
+          const data = await _safeJson<{ success: boolean; data?: ForwardTestingData }>(res);
+          if (data?.success && data.data) set({ forwardTesting: data.data });
         } catch { /* non-fatal */ }
       },
     }),
@@ -252,8 +266,26 @@ export const useBotStore = create<BotState>()(
   )
 );
 
-// ── Private fetch helper (module-level, no React lifecycle) ───────────────────
-// Used by both BotDataProvider (polling) and action handlers (one-off re-fetches).
+// ── Safe JSON helper ──────────────────────────────────────────────────────────
+// Reads response body as text first, then parses.
+// Returns null (never throws) when body is empty, non-JSON, or parse fails.
+// Use this everywhere instead of res.json() to survive:
+//   • Empty 200 responses
+//   • Proxy HTML error pages (502/503/504)
+//   • Truncated or malformed JSON
+
+async function _safeJson<T = unknown>(res: Response): Promise<T | null> {
+  try {
+    const text = await res.text();
+    if (!text || !text.trimStart()) return null;
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
+
+// ── Polling fetch helper (module-level, no React lifecycle) ───────────────────
+// Used by BotDataProvider (polling) and action handlers (one-off re-fetches).
 // Safe to call from anywhere — Zustand's set() is always valid (store is singleton).
 
 async function _fetch(endpoint: string, setter: (data: unknown) => void): Promise<void> {
@@ -265,9 +297,11 @@ async function _fetch(endpoint: string, setter: (data: unknown) => void): Promis
       }
       return;
     }
-    const data = await res.json();
-    setter(data);
-    useBotStore.setState({ isOffline: false });
+    const data = await _safeJson(res);
+    if (data !== null && data !== undefined) {
+      setter(data);
+      useBotStore.setState({ isOffline: false });
+    }
   } catch {
     // Network error — don't spam console
   }

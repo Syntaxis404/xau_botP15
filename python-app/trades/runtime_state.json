@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "starting",
   "start_time": "2026-05-24 19:46:37 UTC",
   "start_timestamp": 1779651997.858594,
   "restart_count": 35,
@@ -766,7 +766,7 @@
   "paused_at": null,
   "stop_timestamp": 1779645936.411872,
   "startup_error": null,
-  "startup_phase": "RUNNING",
+  "startup_phase": "STARTING",
   "startup_log": [
     {
       "time": "2026-05-24 17:56:41 UTC",
