@@ -21,7 +21,7 @@ import type {
   StabilityData, AnalyticsData, BacktestStatus, AdaptiveState, AiState,
   ForwardTestingData, CalibrationData, TradeQualityData, OvertradingData,
   AdaptiveOptimizationData, ExecutionAnalyticsData, ControlResult,
-  CycleDecision, SmartTradeManagementData,
+  CycleDecision, SmartTradeManagementData, ExecutionIntelligenceData,
 } from '@/types/bot';
 
 // ── State shape ───────────────────────────────────────────────────────────────
@@ -54,7 +54,8 @@ export interface BotState {
   optimization:  AdaptiveOptimizationData | null;
   execAnalytics:        ExecutionAnalyticsData | null;
   cycleDecision:        CycleDecision | null;
-  smartTradeManagement: SmartTradeManagementData | null;
+  smartTradeManagement:  SmartTradeManagementData | null;
+  execIntelligence:      ExecutionIntelligenceData | null;
 
   // ── Meta ──────────────────────────────────────────────────────────────────
   isOffline:       boolean;
@@ -95,7 +96,7 @@ export const useBotStore = create<BotState>()(
       analytics: null, backtest: null, adaptive: null, aiState: null,
       forwardTesting: null, calibration: null, tradeQuality: null,
       overtrading: null, optimization: null, execAnalytics: null,
-      cycleDecision: null, smartTradeManagement: null,
+      cycleDecision: null, smartTradeManagement: null, execIntelligence: null,
       isOffline: false, lastRefreshed: null, disabledModules: [],
 
       // ── Safe-mode ─────────────────────────────────────────────────────────

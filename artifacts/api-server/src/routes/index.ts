@@ -16,7 +16,8 @@ import executionLogRouter from "./execution-log";
 import learningRouter from "./learning";
 import microstructureRouter from "./microstructure";
 import entryQualityRouter   from "./entry-quality";
-import tradeManagementRouter from "./trade-management";
+import tradeManagementRouter      from "./trade-management";
+import executionIntelligenceRouter from "./execution-intelligence";
 
 const router: IRouter = Router();
 
@@ -38,5 +39,6 @@ router.use(learningRouter);
 router.use(microstructureRouter);
 router.use(entryQualityRouter);
 router.use(tradeManagementRouter);
+router.use(executionIntelligenceRouter);
 
 export default router;

@@ -1076,6 +1076,101 @@ def main():
         except Exception as _eq_err:
             print(f"[paper_trading] entry_quality step error (non-fatal): {_eq_err}")
 
+    # ── 15c. Live Execution Intelligence Engine ───────────────────────────────
+    _ei_result: dict = {}
+    _ei_ok = True
+    try:
+        from execution_intelligence import assess as _ei_assess
+    except ImportError:
+        _ei_ok = False
+
+    if _ei_ok:
+        try:
+            # Recover last-cycle timestamp for latency estimate
+            _lc_ts: str | None = None
+            _last_price: float | None = None
+            try:
+                import json as _json_lc
+                with open(os.path.join("trades", "last_cycle.json")) as _lc_f:
+                    _lc_data = _json_lc.load(_lc_f)
+                    _lc_ts = _lc_data.get("timestamp_utc") or _lc_data.get("timestamp")
+                    _last_price = _lc_data.get("prev_price") or _lc_data.get("price")
+            except Exception:
+                pass
+
+            _spread_baseline: float | None = None
+            try:
+                _spread_baseline = (
+                    _micro_result.get("details", {}).get("spread_anomaly", {}).get("baseline_pts")
+                    if _micro_result else None
+                )
+            except Exception:
+                pass
+
+            _ei_result = _ei_assess(
+                signal=signal,
+                price=price,
+                atr=atr,
+                spread_pts=_spread_pts,
+                spread_baseline=_spread_baseline,
+                session=session_label,
+                regime=regime_info.get("regime", "Unknown"),
+                volatility=regime_info.get("volatility", "Normal"),
+                rsi_5m=rsi_5m,
+                atr_ratio=atr_ratio_val,
+                timestamp=timestamp,
+                risk_state=risk_state,
+                adaptive_state=_adaptive_state,
+                ai_result=_ai_result,
+                last_cycle_ts=_lc_ts,
+                last_price=_last_price,
+            )
+            _ei_decision = _ei_result.get("decision", "EXECUTE")
+            _ei_score    = _ei_result.get("execution_score", 100)
+            _ei_grade    = _ei_result.get("score_grade", "UNKNOWN")
+            _ei_protect  = _ei_result.get("protect_mode_active", False)
+            print(
+                f"[ExecIntel] Score={_ei_score}/100 Grade={_ei_grade} "
+                f"Decision={_ei_decision}"
+                + (f" 🛡 PROTECT: {_ei_result.get('protect_mode_reason','')}" if _ei_protect else "")
+            )
+        except Exception as _ei_err:
+            print(f"[paper_trading] execution_intelligence step error (non-fatal): {_ei_err}")
+            _ei_result = {}
+
+    # ── 15c-gate. Execution Intelligence decision pre-check ───────────────────
+    _ei_decision  = _ei_result.get("decision", "EXECUTE") if _ei_result else "EXECUTE"
+    _ei_score_val = _ei_result.get("execution_score", 100) if _ei_result else 100
+    _ei_lot_factor = float(_ei_result.get("lot_factor", 1.0)) if _ei_result else 1.0
+
+    if signal != "NO TRADE" and _ei_result and _ei_decision in ("CANCEL", "PROTECT_MODE", "WAIT"):
+        _ei_block_reason = _ei_result.get("decision_reason", f"Execution Intelligence: {_ei_decision}")
+        _ei_action_log = {
+            "CANCEL":       "SKIPPED_EI_CANCEL",
+            "PROTECT_MODE": "SKIPPED_EI_PROTECT",
+            "WAIT":         "SKIPPED_EI_WAIT",
+        }.get(_ei_decision, "SKIPPED_EI")
+        _ei_emoji = {"CANCEL": "🚫", "PROTECT_MODE": "🛡", "WAIT": "⏳"}.get(_ei_decision, "⛔")
+        print(f"{_ei_emoji} ExecIntel {_ei_decision} — {_ei_block_reason}")
+        log_cycle(
+            action=_ei_action_log,
+            rejection_reason=_ei_block_reason,
+            decision=f"Execution Intelligence {_ei_decision} ({_ei_score_val}/100): {_ei_block_reason}",
+            **_log_kw,
+        )
+        send_message(
+            f"{_ei_emoji} EXECUTION INTELLIGENCE — Trade {_ei_decision}\n\n"
+            f"📊 Signal:  {signal} XAUUSD\n"
+            f"🎯 EQ Score: {_ei_score_val}/100\n"
+            f"⛔ Reason:  {_ei_block_reason}\n\n"
+            f"⏰ {timestamp}  💰 {price}"
+        )
+        save_state(state)
+        save_risk_state(risk_state)
+        strategy_manager.save_state(strategy_state)
+        cooldown_manager.save_state(cooldown_state)
+        return
+
     # ── 16. Trade execution branch ────────────────────────────────────────────
     if signal != "NO TRADE" and not already_open and _exec_decision["approved"]:
 
@@ -1131,6 +1226,14 @@ def main():
         if _adapted_lot != _base_lot:
             print(f"  Lot adjusted: {_base_lot} → {_adapted_lot} (×{_adaptive_state['lot_multiplier']:.2f})")
         lot_info = {**lot_info, "lot": _adapted_lot}
+
+        # ── Execution Intelligence lot reduction ────────────────────────────
+        if _ei_decision == "REDUCE_LOT" and _ei_lot_factor < 1.0 and _adapted_lot > 0:
+            _ei_reduced_lot = round(_adapted_lot * _ei_lot_factor, 2)
+            _ei_reduced_lot = max(_ei_reduced_lot, 0.01)
+            print(f"  [ExecIntel] REDUCE_LOT: {_adapted_lot} → {_ei_reduced_lot} (×{_ei_lot_factor:.2f})")
+            _adapted_lot = _ei_reduced_lot
+            lot_info = {**lot_info, "lot": _adapted_lot}
 
         # ── Order validation (belt-and-suspenders) ─────────────────────────
         _val_result = validate_order(

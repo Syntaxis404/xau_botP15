@@ -972,6 +972,128 @@ export interface ManagedTradeState {
   last_updated:        string;
 }
 
+// ── Execution Intelligence ────────────────────────────────────────────────────
+
+export type ExecDecision =
+  | "EXECUTE" | "PREMIUM_EXECUTE" | "WAIT" | "REDUCE_LOT"
+  | "CANCEL" | "PROTECT_MODE" | "UNKNOWN";
+
+export type ExecGrade = "PREMIUM" | "GOOD" | "FAIR" | "POOR" | "CRITICAL" | "PROTECT" | "UNKNOWN";
+
+export type RiskLevel = "VERY_LOW" | "LOW" | "MEDIUM" | "HIGH" | "VERY_HIGH" | "CRITICAL" | "UNKNOWN";
+
+export interface EISpreadComponent {
+  score:           number | null;
+  max_score:       number;
+  current_spread:  number | null;
+  baseline_spread: number | null;
+  spread_ratio:    number | null;
+  status:          string;
+  risk_level:      RiskLevel;
+  detail:          string;
+  protect_trigger: boolean;
+}
+
+export interface EIVolatilityComponent {
+  score:       number | null;
+  max_score:   number;
+  atr:         number | null;
+  atr_ratio:   number | null;
+  regime:      string | null;
+  volatility:  string | null;
+  risk_level:  RiskLevel;
+  detail:      string;
+  protect_trigger: boolean;
+}
+
+export interface EITickVelocityComponent {
+  score:          number | null;
+  max_score:      number;
+  velocity:       string;
+  price_move_pts: number | null;
+  price_move_atr: number | null;
+  risk_level:     RiskLevel;
+  detail:         string;
+}
+
+export interface EISpikeRiskComponent {
+  score:       number | null;
+  max_score:   number;
+  detected:    boolean;
+  spike_type:  string | null;
+  rsi_extreme: boolean;
+  gap_detected: boolean;
+  risk_level:  RiskLevel;
+  detail:      string;
+}
+
+export interface EISessionRiskComponent {
+  score:             number | null;
+  max_score:         number;
+  session:           string | null;
+  minutes_from_open: number | null;
+  minutes_to_close:  number | null;
+  risk_level:        RiskLevel;
+  detail:            string;
+  protect_trigger:   boolean;
+  risks:             string[];
+}
+
+export interface EILatencyComponent {
+  score:             number | null;
+  max_score:         number;
+  estimated_ms:      number | null;
+  data_age_seconds:  number | null;
+  bridge_status:     string;
+  risk_level:        RiskLevel;
+  detail:            string;
+}
+
+export interface EILiquidity {
+  liquidity_tier:    string;
+  slippage_risk:     string;
+  depth_description: string;
+  simulated_depth:   string;
+}
+
+export interface EIMarketConditions {
+  session:    string | null;
+  regime:     string | null;
+  volatility: string | null;
+  liquidity:  string | null;
+  spread_pts: number | null;
+  atr:        number | null;
+  atr_ratio:  number | null;
+  rsi_5m:     number | null;
+  utc_hour:   number | null;
+}
+
+export interface ExecutionIntelligenceData {
+  timestamp:           string | null;
+  signal:              string | null;
+  price:               number | null;
+  decision:            ExecDecision;
+  decision_reason:     string;
+  execution_score:     number | null;
+  score_grade:         ExecGrade;
+  lot_factor:          number;
+  protect_mode_active: boolean;
+  protect_mode_reason: string | null;
+  components: {
+    spread:        EISpreadComponent;
+    volatility:    EIVolatilityComponent;
+    tick_velocity: EITickVelocityComponent;
+    spike_risk:    EISpikeRiskComponent;
+    session_risk:  EISessionRiskComponent;
+    latency:       EILatencyComponent;
+  };
+  liquidity:         EILiquidity;
+  risk_factors:      string[];
+  recommendations:   string[];
+  market_conditions: EIMarketConditions;
+  _stale?:           boolean;
+}
+
 export interface SmartTradeManagementData {
   last_run:              string | null;
   active_trades:         Record<string, ManagedTradeState>;

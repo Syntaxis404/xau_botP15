@@ -1,1 +1,2 @@
 - [Smart Trade Manager integration](smart-trade-manager.md) — Python engine runs after save_state() in paper_trading.py step 18; reads/writes python-app/trades/smart_trade_management.json; API at /api/trade-management; panel in Trading section of dashboard.
+- [Execution Intelligence Engine](execution-intelligence.md) — Runs as step 15c in paper_trading.py (after EntryQuality, before execution branch); writes trades/execution_intelligence.json; gates trades on score<40=CANCEL, 40-55=REDUCE, 55-70=WAIT, 70-85=EXECUTE, 85+=PREMIUM.

@@ -48,7 +48,8 @@ const TradeQualityPanel          = lazy(() => import("./TradeQualityPanel"));
 const OvertradingPanel           = lazy(() => import("./OvertradingPanel"));
 const AdaptiveOptimizationPanel  = lazy(() => import("./AdaptiveOptimizationPanel"));
 const ExecutionAnalyticsPanel    = lazy(() => import("./ExecutionAnalyticsPanel"));
-const SmartTradeManagementPanel  = lazy(() => import("./SmartTradeManagementPanel"));
+const SmartTradeManagementPanel     = lazy(() => import("./SmartTradeManagementPanel"));
+const ExecutionIntelligencePanel    = lazy(() => import("./ExecutionIntelligencePanel"));
 
 // ── Memoised panel wrappers ────────────────────────────────────────────────────
 
@@ -532,6 +533,13 @@ export default function Dashboard({ activeSection }: DashboardProps) {
       <ErrorBoundary label="SmartTradeManagementPanel">
         <Suspense fallback={<PanelSkeleton />}>
           <SmartTradeManagementPanel data={smartTradeManagement} />
+        </Suspense>
+      </ErrorBoundary>
+
+      {/* Live Execution Intelligence Engine */}
+      <ErrorBoundary label="ExecutionIntelligencePanel">
+        <Suspense fallback={<PanelSkeleton />}>
+          <ExecutionIntelligencePanel />
         </Suspense>
       </ErrorBoundary>
 
