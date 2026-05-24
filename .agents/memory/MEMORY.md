@@ -1,0 +1,1 @@
+- [Smart Trade Manager integration](smart-trade-manager.md) — Python engine runs after save_state() in paper_trading.py step 18; reads/writes python-app/trades/smart_trade_management.json; API at /api/trade-management; panel in Trading section of dashboard.

@@ -930,3 +930,64 @@ export interface CycleDecision {
   decision:            string | null;
   rejection_reason:    string | null;
 }
+
+// ── Smart Trade Management ────────────────────────────────────────────────────
+
+export interface ManagedTradeState {
+  trade_id:            string;
+  direction:           Direction;
+  entry_price:         number;
+  current_price:       number;
+  current_sl:          number;
+  original_sl:         number;
+  current_tp:          number;
+  original_tp:         number;
+  tp1_level:           number;
+  tp2_level:           number;
+  tp1_hit:             boolean;
+  tp2_hit:             boolean;
+  be_activated:        boolean;
+  be_price:            number | null;
+  trailing_active:     boolean;
+  trailing_distance:   number | null;
+  management_mode:     "aggressive" | "balanced" | "conservative";
+  session:             string;
+  float_pnl_usd:       number;
+  float_pnl_pts:       number;
+  float_pnl_pct:       number;
+  atr_at_entry:        number;
+  current_atr:         number;
+  trend_strength:      number;
+  exit_score:          number;
+  exit_reasons:        string[];
+  reversal_alert:      boolean;
+  reversal_reason:     string;
+  exhaustion_detected: boolean;
+  exhaustion_reason:   string;
+  peak_price:          number;
+  adjustments_made:    string[];
+  strategy:            string;
+  lot_size:            number;
+  open_time:           string;
+  last_updated:        string;
+}
+
+export interface SmartTradeManagementData {
+  last_run:              string | null;
+  active_trades:         Record<string, ManagedTradeState>;
+  trade_count:           number;
+  be_active_count:       number;
+  trailing_active_count: number;
+  exit_signal_count:     number;
+  reversal_alert_count:  number;
+  exhaustion_count:      number;
+  overall_mode:          string;
+  session:               string | null;
+  market_atr:            number | null;
+  market_price:          number | null;
+  trend_strength:        number | null;
+  confidence_score:      number | null;
+  volatility:            string | null;
+  regime:                string | null;
+  _stale?:               boolean;
+}

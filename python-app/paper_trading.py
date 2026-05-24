@@ -1351,6 +1351,16 @@ def main():
     cooldown_manager.save_state(cooldown_state)
     print(f"State saved to {PAPER_TRADES_FILE}")
 
+    # ── 18. Smart Trade Management Engine ────────────────────────────────────
+    # Runs after state is saved so it reads the freshly persisted open trades,
+    # applies dynamic SL/TP/BE/trailing adjustments, and writes updated values
+    # back to paper_trades.json for the next cycle to consume.
+    try:
+        from smart_trade_manager import run_cycle as _sm_run_cycle
+        _sm_run_cycle()
+    except Exception as _sm_e:
+        print(f"[paper_trading] smart_trade_manager error: {_sm_e}")
+
 
 if __name__ == "__main__":
     main()

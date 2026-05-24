@@ -48,6 +48,7 @@ const TradeQualityPanel          = lazy(() => import("./TradeQualityPanel"));
 const OvertradingPanel           = lazy(() => import("./OvertradingPanel"));
 const AdaptiveOptimizationPanel  = lazy(() => import("./AdaptiveOptimizationPanel"));
 const ExecutionAnalyticsPanel    = lazy(() => import("./ExecutionAnalyticsPanel"));
+const SmartTradeManagementPanel  = lazy(() => import("./SmartTradeManagementPanel"));
 
 // ── Memoised panel wrappers ────────────────────────────────────────────────────
 
@@ -146,7 +147,7 @@ export default function Dashboard({ activeSection }: DashboardProps) {
     setup, mt5Status, envHealth, activityLog, signalQuality, stability,
     analytics, backtest, adaptive, aiState,
     forwardTesting, calibration, tradeQuality, overtrading, optimization, execAnalytics,
-    cycleDecision, lastRefreshed, isOffline,
+    cycleDecision, smartTradeManagement, lastRefreshed, isOffline,
   } = useBotStore(useShallow(s => ({
     runtime: s.runtime, trades: s.trades, strategyResp: s.strategyResp,
     cooldown: s.cooldown, risk: s.risk, riskConfig: s.riskConfig, market: s.market,
@@ -156,7 +157,7 @@ export default function Dashboard({ activeSection }: DashboardProps) {
     forwardTesting: s.forwardTesting, calibration: s.calibration,
     tradeQuality: s.tradeQuality, overtrading: s.overtrading,
     optimization: s.optimization, execAnalytics: s.execAnalytics,
-    cycleDecision: s.cycleDecision,
+    cycleDecision: s.cycleDecision, smartTradeManagement: s.smartTradeManagement,
     lastRefreshed: s.lastRefreshed, isOffline: s.isOffline,
   })));
 
@@ -524,6 +525,13 @@ export default function Dashboard({ activeSection }: DashboardProps) {
       <ErrorBoundary label="ExecutionAnalyticsPanel">
         <Suspense fallback={<PanelSkeleton />}>
           <ExecutionAnalyticsPanel data={execAnalytics} />
+        </Suspense>
+      </ErrorBoundary>
+
+      {/* Smart Trade Management Engine */}
+      <ErrorBoundary label="SmartTradeManagementPanel">
+        <Suspense fallback={<PanelSkeleton />}>
+          <SmartTradeManagementPanel data={smartTradeManagement} />
         </Suspense>
       </ErrorBoundary>
 
