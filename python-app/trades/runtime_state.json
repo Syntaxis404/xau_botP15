@@ -764,7 +764,7 @@
   ],
   "last_cycle_at": "2026-05-24 19:51:39 UTC",
   "paused_at": null,
-  "stop_timestamp": 1779645936.411872,
+  "stop_timestamp": 1779658894.739,
   "startup_error": null,
   "startup_phase": "STARTING",
   "startup_log": [

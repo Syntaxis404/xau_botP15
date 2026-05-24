@@ -1,6 +1,22 @@
 {
   "events": [
     {
+      "id": "1779658974155-ukwj",
+      "ts": "2026-05-24T21:42:54.155Z",
+      "type": "bot_start",
+      "label": "Bot started",
+      "detail": "Started via dashboard",
+      "severity": "success"
+    },
+    {
+      "id": "1779658894739-767x",
+      "ts": "2026-05-24T21:41:34.739Z",
+      "type": "emergency_stop",
+      "label": "Emergency stop",
+      "detail": "Emergency stop triggered from dashboard",
+      "severity": "error"
+    },
+    {
       "id": "1779658321340-j6g8",
       "ts": "2026-05-24T21:32:01.340Z",
       "type": "bot_start",
